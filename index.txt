@@ -3,1039 +3,457 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AYB RESORT HOUSE — Smart Plot Overlay & Zoning Studio</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Prompt', 'Sarabun', 'sans-serif'],
-            body: ['Sarabun', 'Prompt', 'sans-serif'],
-          },
-          colors: {
-            primary: '#fbbf24',
-            primaryHover: '#f59e0b',
-            bgDark: '#0f172a',
-            cardBg: '#1e293b',
-            innerBg: '#111827',
-            border: '#334155',
-            textMuted: '#94a3b8',
-            success: '#34d399',
-            warning: '#f59e0b',
-          }
-        }
-      }
-    }
-  </script>
+  <title>AYB Resort House | ประเมินพื้นที่ & งบสร้างบ้านเบื้องต้น</title>
   <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --gold: #d97706;
+      --gold-soft: #fef3c7;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+    }
+    * { box-sizing: border-box; font-family: "Prompt", "Sarabun", sans-serif; }
     body {
-      background-color: #0f172a;
-      color: #f8fafc;
-      font-family: 'Prompt', 'Sarabun', sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
     }
-    .glass-panel {
-      background: #151e2e;
-      border: 1px solid #334155;
+    header {
+      background: var(--ink);
+      color: #fff;
+      padding: 16px 20px;
+      border-bottom: 3px solid var(--gold);
     }
-    .tab-active {
-      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
-      color: #0f172a;
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .brand { font-size: 20px; font-weight: 700; margin: 0; }
+    .brand span { color: #fbbf24; }
+    .sub { font-size: 13px; color: #cbd5e1; margin: 4px 0 0; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .preset-btn {
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #1e293b;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .preset-btn:hover {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .result-box {
+      background: var(--ink);
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px;
+      position: sticky;
+      top: 16px;
+    }
+    .price-big {
+      font-size: 26px;
       font-weight: 700;
-      border-color: #fbbf24;
+      color: #fbbf24;
+      margin: 6px 0;
     }
-    .tab-inactive {
-      background: #1e293b;
-      color: #94a3b8;
-      border-color: #334155;
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 13px;
     }
-    .tab-inactive:hover {
-      background: #334155;
-      color: #f8fafc;
+    .stat:last-of-type { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
     }
-    /* Overlay Interactive Polygon Box */
-    .overlay-container {
-      position: absolute; inset: 0; pointer-events: none; z-index: 1000;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .transform-box {
-      position: relative; pointer-events: auto; display: inline-block;
-      user-select: none; -webkit-user-drag: none;
-    }
-    #plotImg {
-      width: 250px; height: auto; cursor: grab;
-      filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.85));
-      user-select: none; -webkit-user-drag: none; display: block;
-    }
-    #plotImg:active { cursor: grabbing; }
+    .badge-ok { background: var(--green-soft); color: var(--green); }
+    .badge-warn { background: var(--gold-soft); color: #b45309; }
 
-    /* Interactive Rotation Handle on Top */
-    .rotate-handle {
-      position: absolute; top: -42px; left: 50%; transform: translateX(-50%);
-      width: 32px; height: 32px; border-radius: 50%; background: #fbbf24;
-      border: 2px solid #fff; display: flex; align-items: center; justify-content: center;
-      cursor: grab; color: #111827; font-weight: bold; font-size: 16px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.6); pointer-events: auto;
-      touch-action: none;
+    .btn-line {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #06c755;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .rotate-handle:active { cursor: grabbing; }
-    .rotate-line {
-      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
-      width: 2px; height: 16px; background: #fbbf24;
-    }
+    .btn-line:hover { opacity: 0.94; }
 
-    /* Corner Scale Handles */
-    .scale-handle {
-      position: absolute; width: 14px; height: 14px; background: #fff;
-      border: 2px solid #fbbf24; border-radius: 50%; pointer-events: auto;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.5);
-      touch-action: none;
+    .btn-copy {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 13px;
+      cursor: pointer;
     }
-    .sh-tl { top: -6px; left: -6px; cursor: nwse-resize; }
-    .sh-tr { top: -6px; right: -6px; cursor: nesw-resize; }
-    .sh-bl { bottom: -6px; left: -6px; cursor: nesw-resize; }
-    .sh-br { bottom: -6px; right: -6px; cursor: nwse-resize; }
-
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .result-box .note { color: #94a3b8; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col overflow-hidden">
-
-  <!-- HEADER -->
-  <header class="bg-[#0b1120] px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 z-30">
-    <div class="flex items-center gap-3">
-      <div class="px-3 py-1 bg-amber-500 text-slate-900 font-extrabold rounded-lg text-sm tracking-wider">AYB</div>
-      <div>
-        <h1 class="text-sm sm:text-base font-bold text-white leading-none">AYB RESORT HOUSE — Smart Plot Overlay & Zoning Studio</h1>
-        <p class="text-[11px] text-slate-400 mt-1">ระบบวิเคราะห์ทาบแปลงที่ดิน ตรวจสอบผังเมือง จัดฟังก์ชัน และสเปกวัสดุ 11 หมวด • บริษัท อยุธยา สร้างบ้าน จำกัด</p>
-      </div>
-    </div>
-
-    <!-- Location Search -->
-    <div class="flex items-center gap-2 flex-wrap text-xs">
-      <div class="flex gap-1.5 bg-slate-800 p-1 rounded-lg border border-slate-700">
-        <input id="searchInput" type="text" placeholder="ค้นหาทำเล เช่น สุขุมวิท 18, นนทบุรี" class="bg-transparent px-2.5 py-1 text-white outline-none w-48 text-xs" />
-        <button onclick="searchLocation()" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-3 py-1 rounded-md transition">ค้นหา</button>
-      </div>
-      <div class="flex gap-1">
-        <button class="px-2 py-1.5 rounded-md bg-amber-500 text-slate-900 font-bold" id="chip-sukhumvit" onclick="gotoQuick('sukhumvit')">สุขุมวิท 18 (กทม.)</button>
-        <button class="px-2 py-1.5 rounded-md bg-slate-800 text-slate-300" id="chip-bangkrueai" onclick="gotoQuick('bangkrueai')">บางกรวย (นนทบุรี)</button>
-        <button class="px-2 py-1.5 rounded-md bg-slate-800 text-slate-300" id="chip-ayutthaya" onclick="gotoQuick('ayutthaya')">อยุธยา</button>
-      </div>
-      <span id="locDisplay" class="text-amber-400 font-semibold ml-1">📍 ซอยสุขุมวิท 18, เขตคลองเตย กรุงเทพมหานคร</span>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1 class="brand">AYB Resort House <span>Quick Estimate</span></h1>
+      <p class="sub">บริษัท อยุธยา สร้างบ้าน จำกัด • กรอกข้อมูลที่ดินและสเปกบ้าน ดูพื้นที่และงบประมาณเบื้องต้นได้ทันที</p>
     </div>
   </header>
 
-  <!-- 5 TABS NAVIGATION -->
-  <div class="bg-[#111827] border-b border-slate-800 py-2 px-4 z-20">
-    <div class="max-w-7xl mx-auto grid grid-cols-5 gap-2 text-center text-xs font-semibold">
-      <button id="tab-0" onclick="switchTab(0)" class="tab-active py-2.5 px-2 rounded-lg border transition">Tab 0: เช็กที่ดิน & กฎหมาย</button>
-      <button id="tab-1" onclick="switchTab(1)" class="tab-inactive py-2.5 px-2 rounded-lg border transition">Tab 1: จัดผัง & ฟังก์ชันห้อง</button>
-      <button id="tab-2" onclick="switchTab(2)" class="tab-inactive py-2.5 px-2 rounded-lg border transition">Tab 2: แนบ Reference & Moodboard</button>
-      <button id="tab-3" onclick="switchTab(3)" class="tab-inactive py-2.5 px-2 rounded-lg border transition">Tab 3: ออกแบบหน้าตาบ้าน 3D</button>
-      <button id="tab-4" onclick="switchTab(4)" class="tab-inactive py-2.5 px-2 rounded-lg border transition">Tab 4: Spec วัสดุ AYB & งวดงาน</button>
-    </div>
-  </div>
+  <div class="wrap">
+    <div class="grid">
+      <!-- ฝั่งซ้าย: ฟอร์มกรอกข้อมูล -->
+      <div>
+        <div class="card">
+          <h2>1. ข้อมูลแปลงที่ดิน</h2>
 
-  <!-- WORKSPACE CONTENT -->
-  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 min-h-0 overflow-hidden">
-    
-    <!-- LEFT PANEL: 5 TABS (8 cols) -->
-    <div class="lg:col-span-8 flex flex-col min-h-0 overflow-y-auto pr-1 space-y-4">
-
-      <!-- ==================== TAB 0: LAND & LEGAL CHECK ==================== -->
-      <div id="panel-0" class="glass-panel p-4 rounded-xl space-y-4">
-        <div class="border-b border-slate-700 pb-2">
-          <h2 class="text-base font-bold text-amber-400">TAB 0: ตรวจสอบรูปแปลงที่ดิน สแกนโฉนด & ข้อกฎหมายผังเมือง</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">กรอกขนาดรูปแปลง หรืออัปโหลดรูปโฉนดเพื่อเช็กระยะร่น, FAR, OSR อัตโนมัติ</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Form -->
-          <div class="space-y-3 bg-[#1e293b]/50 p-3.5 rounded-lg border border-slate-700">
-            <div class="flex gap-2">
-              <button id="shapeRect" onclick="setShape('rect')" class="flex-1 py-1.5 rounded bg-amber-500 text-slate-900 font-bold text-xs">รูปแปลงสี่เหลี่ยม</button>
-              <button id="shapePoly" onclick="setShape('poly')" class="flex-1 py-1.5 rounded bg-slate-800 text-slate-300 font-bold text-xs">หลายเหลี่ยม / อิสระ</button>
-            </div>
-
-            <!-- Rect Form -->
-            <div id="rectForm" class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[10px] text-slate-400 mb-0.5">หน้ากว้างติดถนน (เมตร)</label>
-                <input type="number" id="roadWidth" value="20" oninput="calculateEstimate()" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" />
-              </div>
-              <div>
-                <label class="block text-[10px] text-slate-400 mb-0.5">ความลึกเฉลี่ย (เมตร)</label>
-                <input type="number" id="landDepth" value="25.6" oninput="calculateEstimate()" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" />
-              </div>
-            </div>
-
-            <!-- Poly Form -->
-            <div id="polyForm" class="hidden space-y-1.5">
-              <div class="text-[10px] text-amber-400 font-bold">ความยาวแต่ละด้าน (เมตร):</div>
-              <div class="grid grid-cols-5 gap-1.5">
-                <input type="number" class="poly-inp bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs text-white" value="20.0" oninput="onPolyChanged()" title="ด้าน 1 ติดถนน" />
-                <input type="number" class="poly-inp bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs text-white" value="24.5" oninput="onPolyChanged()" title="ด้าน 2" />
-                <input type="number" class="poly-inp bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs text-white" value="18.2" oninput="onPolyChanged()" title="ด้าน 3" />
-                <input type="number" class="poly-inp bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs text-white" value="22.8" oninput="onPolyChanged()" title="ด้าน 4" />
-                <input type="number" class="poly-inp bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs text-white" value="6.4" oninput="onPolyChanged()" title="ด้าน 5" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[10px] text-slate-400 mb-0.5">เนื้อที่ดิน (ตร.วา)</label>
-                <input type="number" id="landArea" value="128" oninput="calculateEstimate()" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-white font-bold" />
-              </div>
-              <div>
-                <label class="block text-[10px] text-slate-400 mb-0.5">ระยะร่นด้านหน้าติดถนน (เมตร)</label>
-                <input type="number" id="frontSetback" value="2.0" oninput="calculateEstimate()" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" />
-              </div>
-            </div>
-
-            <!-- Upload Deed -->
-            <div class="border border-dashed border-slate-600 rounded-lg p-3 text-center bg-slate-900/50">
-              <label class="cursor-pointer block">
-                <span class="text-sm">📤</span>
-                <div class="text-xs font-semibold text-white mt-1">อัปโหลดภาพโฉนดที่ดิน (AI Read)</div>
-                <p class="text-[10px] text-slate-400 mt-0.5">อ่านขนาด ไร่-งาน-ตร.วา อัตโนมัติ</p>
-                <input type="file" id="deedInput" accept="image/*" class="hidden" onchange="handleDeedUpload(event)" />
-              </label>
-              <div id="deedStatus" class="hidden text-[10px] text-emerald-400 mt-1.5 font-bold">✓ อัปโหลดสำเร็จ: โฉนด_128ตรว.jpg</div>
-            </div>
-
-            <!-- Sliders for Map Overlay -->
-            <div class="space-y-2 pt-1 border-t border-slate-700">
-              <div class="flex justify-between text-[10px]">
-                <span class="text-slate-300">หมุนแปลงที่ดิน (Rotate):</span>
-                <span id="rotLabel" class="text-amber-400 font-bold">0°</span>
-              </div>
-              <input type="range" id="rotSlider" min="-180" max="180" value="0" oninput="updateRotFromSlider(this.value)" class="w-full accent-amber-500 h-1" />
-
-              <div class="flex justify-between text-[10px]">
-                <span class="text-slate-300">ขนาดสเกล (Scale):</span>
-                <span id="scaleLabel" class="text-amber-400 font-bold">100%</span>
-              </div>
-              <input type="range" id="scaleSlider" min="40" max="200" value="100" oninput="updateScaleFromSlider(this.value)" class="w-full accent-amber-500 h-1" />
-
-              <div class="flex justify-between text-[10px]">
-                <span class="text-slate-300">ความโปร่งแสง (Opacity):</span>
-                <span id="opLabel" class="text-amber-400 font-bold">65%</span>
-              </div>
-              <input type="range" id="opSlider" min="20" max="100" value="65" oninput="updateOpacity(this.value)" class="w-full accent-amber-500 h-1" />
-            </div>
-          </div>
-
-          <!-- Legal Summary Outputs -->
-          <div class="space-y-3 bg-[#111827] p-3.5 rounded-lg border border-slate-800 text-xs">
-            <div class="text-xs font-bold text-amber-400 border-b border-slate-800 pb-1 flex justify-between">
-              <span>⚖️ ข้อมูลผังเมือง & ข้อกำหนดกฎหมาย</span>
-              <span id="zoneTag" class="text-[10px] bg-amber-500/20 text-amber-400 px-1.5 rounded">เขตสีน้ำตาล ย.๙ (กทม.)</span>
-            </div>
-            <div class="space-y-1.5 leading-relaxed">
-              <div class="flex justify-between"><span class="text-slate-400">ผังเมืองท้องถิ่น:</span><span id="zoneCity" class="font-semibold">ข้อบัญญัติกรุงเทพมหานคร (สุขุมวิท 18)</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">FAR (อัตราส่วนพื้นที่อาคาร):</span><span id="zoneFAR" class="font-bold text-amber-400">ไม่เกิน 7.0 : 1 (สูงสุด 3,584 ตร.ม.)</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">OSR (พื้นที่ว่างขั้นต่ำ):</span><span id="zoneOSR" class="font-bold text-amber-400">ไม่น้อยกว่า 4.5% (ขั้นต่ำ 5.76 ตร.วา)</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">ความสูงอาคาร:</span><span id="zoneHeight" class="font-semibold text-white">ไม่เกิน 15 ม. (สูงสุด 3 ชั้น)</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">ระยะร่นด้านหน้า:</span><span id="zoneFront" class="font-semibold text-white">ร่นไม่น้อยกว่า 2.00 ม. จากแนวเขตทาง</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">ระยะร่นด้านข้าง & หลัง:</span><span class="font-semibold text-white">ผนังมีช่องเปิด 2.00 ม. / ผนังทึบ 0.50 ม.</span></div>
-            </div>
-            <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-2 rounded-lg font-bold text-[11px] flex items-center gap-1.5">
-              <span>✓</span> ผ่านเกณฑ์ พ.ร.บ. ควบคุมอาคาร & ผังเมืองรวม (สร้างบ้าน AYB ได้)
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================== TAB 1: FLOOR PLAN & ROOMS ==================== -->
-      <div id="panel-1" class="glass-panel p-4 rounded-xl space-y-4 hidden">
-        <div class="border-b border-slate-700 pb-2">
-          <h2 class="text-base font-bold text-amber-400">TAB 1: จัดผังตำแหน่งตัวบ้าน & เลือกแบบแปลนห้องนอน (20 แบบ)</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">กำหนดการวางตัวบ้านบนแปลง ทิศทางเข้า-ออก และฟังก์ชันห้องพักผ่อน</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700">
-            <label class="block text-[10px] text-slate-400 mb-1">ตำแหน่งการวางตัวบ้านบนแปลง</label>
-            <select id="placementSelect" onchange="updateZoningSummary()" class="w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-white">
-              <option value="center" selected>วางตรงกลางแปลง (รับลมธรรมชาติรอบด้าน)</option>
-              <option value="left">ชิดฝั่งซ้าย (เปิดคอร์ตสวนฝั่งขวา)</option>
-              <option value="right">ชิดฝั่งขวา (เปิดคอร์ตสวนฝั่งซ้าย)</option>
-              <option value="rear">ชิดด้านหลัง (เปิดลานหน้าบ้านกว้าง)</option>
-            </select>
-          </div>
-          <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700">
-            <label class="block text-[10px] text-slate-400 mb-1">ตำแหน่งโรงจอดรถ</label>
-            <select id="carportSelect" onchange="updateZoningSummary()" class="w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-white">
-              <option value="right" selected>ด้านหน้าฝั่งขวา (เชื่อมครัวไทย)</option>
-              <option value="left">ด้านหน้าฝั่งซ้าย</option>
-              <option value="front">ด้านหน้าตรงกลาง</option>
-            </select>
-          </div>
-          <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700">
-            <label class="block text-[10px] text-slate-400 mb-1">ตำแหน่งสวนพักผ่อน / คอร์ต</label>
-            <select id="gardenSelect" onchange="updateZoningSummary()" class="w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-xs text-white">
-              <option value="courtyard" selected>คอร์ตสวนกลางบ้าน (Courtyard)</option>
-              <option value="front">สวนหน้าบ้านรับแขก</option>
-              <option value="back">สวนส่วนตัวด้านหลังบ้าน</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- 20 Bedroom Blueprints -->
-        <div class="space-y-2">
-          <div class="flex justify-between items-center">
-            <h3 class="text-xs font-bold text-amber-400">แบบแปลนมาตรฐาน AYB (20 รูปแบบ):</h3>
-            <span class="text-[10px] text-slate-400">เลือก 1 รูปแบบหลัก</span>
-          </div>
-          <div id="blueprintGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2 max-h-[220px] overflow-y-auto pr-1"></div>
-        </div>
-
-        <!-- Extra Functional Rooms -->
-        <div class="bg-slate-900/50 p-3 rounded-lg border border-slate-700 space-y-2">
-          <h3 class="text-xs font-bold text-slate-300">เพิ่มห้องฟังก์ชันเสริม:</h3>
-          <div id="extraModulesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-        </div>
-      </div>
-
-      <!-- ==================== TAB 2: REFERENCE & MOODBOARD ==================== -->
-      <div id="panel-2" class="glass-panel p-4 rounded-xl space-y-4 hidden">
-        <div class="border-b border-slate-700 pb-2">
-          <h2 class="text-base font-bold text-amber-400">TAB 2: แนบ Reference ภาพตัวอย่าง & Moodboard บรรยากาศ</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">รวบรวมไอเดียบ้านที่ประทับใจ หรือเลือกธีมสไตล์รีสอร์ตของ AYB</p>
-        </div>
-
-        <div class="bg-[#1e293b]/50 p-4 rounded-lg border border-slate-700 space-y-3">
-          <div class="flex justify-between items-center">
+          <div class="row-3">
             <div>
-              <h3 class="text-xs font-bold text-white">อัปโหลดภาพ Reference (รูปบ้าน, สวน, โทนสีที่ชอบ)</h3>
-              <p class="text-[10px] text-slate-400">สูงสุด 4 ภาพ (ย่อขนาดอัตโนมัติ)</p>
+              <label for="rai">ไร่</label>
+              <input type="number" id="rai" value="0" min="0" oninput="fromLandUnits()" />
             </div>
-            <label class="cursor-pointer bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs px-3 py-1.5 rounded transition">
-              + แนบรูปภาพ
-              <input type="file" accept="image/*" multiple class="hidden" onchange="handleRefUpload(event)" />
-            </label>
+            <div>
+              <label for="ngan">งาน</label>
+              <input type="number" id="ngan" value="1" min="0" max="3" oninput="fromLandUnits()" />
+            </div>
+            <div>
+              <label for="wah">ตารางวา</label>
+              <input type="number" id="wah" value="8" min="0" max="99.9" step="0.5" oninput="fromLandUnits()" />
+            </div>
           </div>
 
-          <div id="refGallery" class="grid grid-cols-4 gap-2 min-h-[80px] border border-dashed border-slate-600 rounded p-2 text-center text-slate-500 text-[10px]">
-            ยังไม่มีภาพ Reference ที่อัปโหลด (กดปุ่มแนบรูปด้านบน)
+          <div class="row-2">
+            <div>
+              <label for="widthM">หน้ากว้างโดยประมาณ (เมตร)</label>
+              <input type="number" id="widthM" value="18" min="4" step="0.5" oninput="fromDimensions()" />
+            </div>
+            <div>
+              <label for="depthM">ความลึกโดยประมาณ (เมตร)</label>
+              <input type="number" id="depthM" value="24" min="4" step="0.5" oninput="fromDimensions()" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label for="frontSetback">ระยะร่นด้านหน้า (เมตร)</label>
+              <select id="frontSetback" onchange="calculate()">
+                <option value="3">ถนนกว้างน้อยกว่า 6 ม. (ร่น 3 ม.)</option>
+                <option value="6" selected>ถนนกว้าง 6 ม. ขึ้นไป (ร่น 6 ม.)</option>
+              </select>
+            </div>
+            <div>
+              <label for="sideSetback">ระยะร่นข้าง/หลัง (เมตร)</label>
+              <select id="sideSetback" onchange="calculate()">
+                <option value="2" selected>มีหน้าต่าง/ช่องเปิด (ร่น 2 ม.)</option>
+                <option value="0.5">ผนังทึบ (ร่น 0.5 ม.)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="presets">
+            <button type="button" class="preset-btn" onclick="setPreset(0, 1, 8, 18, 24)">108 ตร.วา (18x24 ม.)</button>
+            <button type="button" class="preset-btn" onclick="setPreset(0, 1, 72, 21.5, 32)">172 ตร.วา (21.5x32 ม.)</button>
+            <button type="button" class="preset-btn" onclick="setPreset(1, 0, 0, 32, 50)">1 ไร่ (400 ตร.วา)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. สเปกบ้านที่ต้องการ</h2>
+
+          <div class="row-2">
+            <div>
+              <label for="style">สไตล์บ้าน</label>
+              <select id="style" onchange="calculate()">
+                <option value="Tropical Modern" selected>Tropical Modern</option>
+                <option value="Oriental Resort">Oriental Resort (ไทยประยุกต์รีสอร์ต)</option>
+                <option value="Modern Luxury">Modern Luxury</option>
+              </select>
+            </div>
+            <div>
+              <label for="floors">จำนวนชั้น</label>
+              <select id="floors" onchange="calculate()">
+                <option value="1">1 ชั้น</option>
+                <option value="2" selected>2 ชั้น</option>
+                <option value="3">3 ชั้น</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label for="bedrooms">จำนวนห้องนอน</label>
+              <select id="bedrooms" onchange="calculate()">
+                <option value="2">2 ห้องนอน</option>
+                <option value="3" selected>3 ห้องนอน</option>
+                <option value="4">4 ห้องนอน</option>
+                <option value="5">5 ห้องนอนขึ้นไป</option>
+              </select>
+            </div>
+            <div>
+              <label for="tier">เกรดวัสดุมาตรฐาน AYB</label>
+              <select id="tier" onchange="calculate()">
+                <option value="19500" data-name="Premium">Premium (~19,500 บ./ตร.ม.)</option>
+                <option value="22500" data-name="Premium Plus" selected>Premium Plus (~22,500 บ./ตร.ม.)</option>
+                <option value="26500" data-name="Premium Top">Premium Top (~26,500 บ./ตร.ม.)</option>
+              </select>
+            </div>
           </div>
 
           <div>
-            <label class="block text-[10px] text-slate-400 mb-1">โน้ตสิ่งที่ประทับใจเป็นพิเศษ (สำหรับสถาปนิก):</label>
-            <input type="text" id="refNotes" placeholder="เช่น ชอบระเบียงไม้กว้าง ชายคายื่นยาวกันฝน มีสระว่ายน้ำเชื่อมระเบียงพักผ่อน..." class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white outline-none focus:border-amber-500" />
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <h3 class="text-xs font-bold text-amber-400">ชุด Moodboard มาตรฐาน AYB Resort House:</h3>
-          <div id="moodboardGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </div>
-      </div>
-
-      <!-- ==================== TAB 3: 3D FACADE DESIGN & AI RENDER ==================== -->
-      <div id="panel-3" class="glass-panel p-4 rounded-xl space-y-4 hidden">
-        <div class="border-b border-slate-700 pb-2">
-          <h2 class="text-base font-bold text-amber-400">TAB 3: ออกแบบหน้าตาบ้าน 3D & AI Photorealistic Rendering</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">ปรับแต่งวัสดุ Facade ทรงหลังคา และจำลองทัศนียภาพเสมือนจริง</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-[11px]">
-          <div>
-            <label class="block text-slate-400 mb-1">สไตล์สถาปัตยกรรม</label>
-            <select id="styleSelect" onchange="calculateEstimate()" class="w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-white">
-              <option value="Oriental Resort">Oriental Resort (ทรอปิคอลรีสอร์ต)</option>
-              <option value="Modern Tropical">Modern Tropical (โมเดิร์นทรอปิคอล)</option>
-              <option value="Contemporary Luxury">Contemporary Luxury (หรูหราคลาสสิก)</option>
-              <option value="Minimalist Zen">Minimalist Zen (เซนเรียบง่าย)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">รูปทรงหลังคา</label>
-            <select id="roofSelect" onchange="calculateEstimate()" class="w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-white">
-              <option value="hip_tropical">ปั้นหยาประยุกต์ (Hip Roof)</option>
-              <option value="gable_modern">จั่วโมเดิร์น (Modern Gable)</option>
-              <option value="flat_slab">หลังคาเรียบซ่อนสโลป (Flat Roof)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">โทนสีภายนอก</label>
-            <select id="colorSelect" onchange="calculateEstimate()" class="w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-white">
-              <option value="warm_cream">ขาวครีม + ไม้สักธรรมชาติ</option>
-              <option value="pure_white">ขาวบริสุทธิ์ + เทาเข้มชาร์โคล</option>
-              <option value="earth_sand">เอิร์ธโทนทราย + หินธรรมชาติ</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">วัสดุตกแต่ง Facade</label>
-            <select id="facadeSelect" onchange="calculateEstimate()" class="w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-white">
-              <option value="wood_slats">ระแนงไม้ธรรมชาติบังแดด</option>
-              <option value="natural_stone">ผนังกรุหินธรรมชาติ</option>
-              <option value="double_glass">กระจกบานใหญ่ Double Volume</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- 3D Viewport -->
-        <div class="bg-slate-950 rounded-lg overflow-hidden border border-slate-800 relative">
-          <div class="bg-slate-900 px-3 py-1.5 text-[10px] text-slate-400 border-b border-slate-800 flex justify-between items-center">
-            <span>🏡 3D Massing Preview (ลากเมาส์/นิ้วเพื่อหมุนรอบตัวบ้าน)</span>
-            <div class="flex gap-1">
-              <button onclick="set3DLighting('morning')" class="px-2 py-0.5 rounded bg-slate-800 text-[9px] text-amber-300">☀️ แสงเช้า</button>
-              <button onclick="set3DLighting('golden')" class="px-2 py-0.5 rounded bg-slate-800 text-[9px] text-orange-300">🌅 Golden Hour</button>
-            </div>
-          </div>
-          <div id="threeContainer" class="w-full h-[240px] relative bg-[#090d16]"></div>
-        </div>
-
-        <!-- AI Render Button -->
-        <div class="bg-slate-900 p-3 rounded-lg border border-slate-700 flex justify-between items-center">
-          <div class="text-xs">
-            <span class="font-bold text-amber-400 block">✨ AI Architectural Rendering (4K Perspective)</span>
-            <span class="text-[10px] text-slate-400">สร้างภาพเสมือนจริงตามสไตล์ แปลน และ Reference ที่เลือก</span>
-          </div>
-          <button onclick="triggerAIRender()" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs px-4 py-2 rounded-lg transition">
-            สั่ง AI Render ภาพ 4K
-          </button>
-        </div>
-
-        <div id="renderResult" class="hidden bg-emerald-500/10 border border-emerald-500/30 p-3 rounded-lg text-xs">
-          <div class="flex justify-between font-bold text-emerald-400 mb-1">
-            <span>✓ ภาพทัศนียภาพ 4K เรนเดอร์สำเร็จ</span>
-            <span id="renderTime">19:40</span>
-          </div>
-          <p id="renderPrompt" class="text-[10px] text-slate-300"></p>
-        </div>
-      </div>
-
-      <!-- ==================== TAB 4: SPEC & MILESTONES ==================== -->
-      <div id="panel-4" class="glass-panel p-4 rounded-xl space-y-4 hidden">
-        <div class="border-b border-slate-700 pb-2">
-          <h2 class="text-base font-bold text-amber-400">TAB 4: สเปกวัสดุมาตรฐาน AYB 11 หมวด & งวดงานก่อสร้าง</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">เปรียบเทียบเกรดวัสดุและเงื่อนไขการแบ่งชำระตามงวดงานจริง</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button id="tier-Premium" onclick="selectTier('Premium')" class="text-left p-3 rounded-lg border-2 border-slate-700 bg-slate-900/50">
-            <span class="text-[9px] text-slate-400 font-bold block">AYB PREMIUM</span>
-            <span class="text-xs font-bold text-white block mt-0.5">Premium Standard</span>
-            <span class="text-[11px] text-amber-400 font-bold block mt-1">~19,500 บ./ตร.ม.</span>
-          </button>
-          <button id="tier-Plus" onclick="selectTier('Premium Plus')" class="text-left p-3 rounded-lg border-2 border-amber-500 bg-amber-500/10">
-            <span class="text-[9px] text-amber-400 font-bold block">RECOMMENDED ★</span>
-            <span class="text-xs font-bold text-white block mt-0.5">Premium Plus</span>
-            <span class="text-[11px] text-amber-400 font-bold block mt-1">~22,500 บ./ตร.ม.</span>
-          </button>
-          <button id="tier-Top" onclick="selectTier('Premium Top')" class="text-left p-3 rounded-lg border-2 border-slate-700 bg-slate-900/50">
-            <span class="text-[9px] text-slate-400 font-bold block">LUXURY SPEC</span>
-            <span class="text-xs font-bold text-white block mt-0.5">Premium Top Luxury</span>
-            <span class="text-[11px] text-amber-400 font-bold block mt-1">~26,500 บ./ตร.ม.</span>
-          </button>
-        </div>
-
-        <!-- Material Table -->
-        <div class="overflow-x-auto rounded-lg border border-slate-700 max-h-[200px]">
-          <table class="w-full text-left text-[11px] border-collapse">
-            <thead class="sticky top-0 bg-slate-900 text-slate-300">
-              <tr>
-                <th class="p-2 border-b border-slate-700 w-1/4">หมวดวัสดุ</th>
-                <th class="p-2 border-b border-slate-700">รายละเอียดสเปกมาตรฐาน AYB (<span id="tableTierName" class="text-amber-400">Premium Plus</span>)</th>
-              </tr>
-            </thead>
-            <tbody id="specTable" class="divide-y divide-slate-800 bg-slate-950/40"></tbody>
-          </table>
-        </div>
-
-        <!-- 3 Milestones Payments -->
-        <div class="bg-slate-900 p-3 rounded-lg border border-slate-700 space-y-2">
-          <h3 class="text-xs font-bold text-amber-400">ตารางแบ่งจ่ายเงิน 3 งวดงาน (ค่าออกแบบสถาปัตยกรรม):</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10px]">
-            <div class="bg-slate-950 p-2 rounded border border-slate-800">
-              <div class="font-bold text-white">งวดที่ 1 (30%)</div>
-              <div class="text-slate-400">วางผัง Master Plan & 3D Perspective</div>
-              <div id="ms1" class="font-bold text-amber-400 mt-1 text-xs">0 บาท</div>
-            </div>
-            <div class="bg-slate-950 p-2 rounded border border-slate-800">
-              <div class="font-bold text-white">งวดที่ 2 (40%)</div>
-              <div class="text-slate-400">แบบขออนุญาตก่อสร้าง & วิศวกรเซ็นรับรอง</div>
-              <div id="ms2" class="font-bold text-amber-400 mt-1 text-xs">0 บาท</div>
-            </div>
-            <div class="bg-slate-950 p-2 rounded border border-slate-800">
-              <div class="font-bold text-white">งวดที่ 3 (30%)</div>
-              <div class="text-slate-400">แบบก่อสร้างฉบับสมบูรณ์ & BOQ กลาง</div>
-              <div id="ms3" class="font-bold text-amber-400 mt-1 text-xs">0 บาท</div>
-            </div>
+            <label for="extraNote">ความต้องการเพิ่มเติม (เช่น มีสระว่ายน้ำ โรงจอดรถ 2 คัน ทำเล)</label>
+            <textarea id="extraNote" rows="2" placeholder="พิมพ์รายละเอียดเพิ่มเติม เช่น ที่ดินอยู่บางกรวย อยากได้ครัวไทยแยก..." oninput="calculate()"></textarea>
           </div>
         </div>
       </div>
 
-    </div>
+      <!-- ฝั่งขวา: ผลลัพธ์ทันที -->
+      <div class="result-box">
+        <div id="fitBadge" class="badge badge-ok">✓ พื้นที่อยู่ในกรอบเบื้องต้น</div>
+        <div style="font-size:12px; color:#cbd5e1;">งบประมาณก่อสร้างโดยประมาณ</div>
+        <div id="priceRange" class="price-big">4.5 – 5.4 ล้านบาท</div>
 
-    <!-- RIGHT PANEL: INTERACTIVE SATELLITE MAP (4 cols) -->
-    <div class="lg:col-span-4 flex flex-col min-h-0 bg-slate-900 rounded-xl border border-slate-800 overflow-hidden relative">
-      <div class="bg-slate-950 px-3 py-2 border-b border-slate-800 flex justify-between items-center">
-        <span class="text-xs font-bold text-amber-400">🗺️ วางทาบแปลงโฉนด & ทิศแดด-ลม</span>
-        <button id="dragToggle" onclick="toggleDragMode()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded">ลากรูปแปลง (เปิด)</button>
-      </div>
-
-      <div class="flex-1 relative min-h-0">
-        <div id="map" class="w-full h-full"></div>
-
-        <!-- Transform Box Overlay -->
-        <div class="overlay-container">
-          <div class="transform-box" id="transformBox">
-            <!-- Rotate Handle -->
-            <div class="rotate-line"></div>
-            <div class="rotate-handle" id="rotHandle" title="ลากเพื่อหมุนเอียงอิสระ 360 องศา">⟳</div>
-
-            <!-- Plot Image -->
-            <img id="plotImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'><rect x='20' y='30' width='260' height='300' rx='10' fill='rgba(251,191,36,0.25)' stroke='%23fbbf24' stroke-width='3'/><rect x='45' y='55' width='210' height='250' rx='6' fill='none' stroke='%2334d399' stroke-width='2' stroke-dasharray='5,5'/><text x='150' y='170' fill='%23fbbf24' font-family='Sarabun, sans-serif' font-size='16' font-weight='bold' text-anchor='middle'>แปลงที่ดิน 128 ตร.ว.</text><text x='150' y='195' fill='%2394a3b8' font-family='Sarabun, sans-serif' font-size='11' text-anchor='middle'>(วางทาบกับแนวรั้วจริง)</text><text x='150' y='140' fill='%2334d399' font-family='Sarabun, sans-serif' font-size='11' font-weight='bold' text-anchor='middle'>ขอบเขตสร้างบ้าน (Setback)</text><text x='150' y='20' fill='%23f1f5f9' font-family='Sarabun, sans-serif' font-size='11' text-anchor='middle'>ลึก ~25.60 ม.</text><text x='150' y='345' fill='%23f1f5f9' font-family='Sarabun, sans-serif' font-size='11' text-anchor='middle'>ด้านติดถนน 20.00 ม.</text><path d='M 140 20 L 150 5 L 160 20 Z' fill='%23fbbf24'/><text x='150' y='33' fill='%23fbbf24' font-family='sans-serif' font-size='10' text-anchor='middle'>N</text></svg>" alt="Plot Overlay" />
-
-            <!-- Scale Handles 4 Corners -->
-            <div class="scale-handle sh-tl" id="scaleTL"></div>
-            <div class="scale-handle sh-tr" id="scaleTR"></div>
-            <div class="scale-handle sh-bl" id="scaleBL"></div>
-            <div class="scale-handle sh-br" id="scaleBR"></div>
-          </div>
+        <div class="stat">
+          <span>เนื้อที่ดินรวม</span>
+          <strong id="landSummary">108 ตร.วา (432 ตร.ม.)</strong>
+        </div>
+        <div class="stat">
+          <span>กรอบพื้นที่ชั้นล่างหลังหักระยะร่น</span>
+          <strong id="buildableSummary">224 ตร.ม.</strong>
+        </div>
+        <div class="stat">
+          <span>พื้นที่ใช้สอยบ้านโดยประมาณ</span>
+          <strong id="usableSummary">~215 ตร.ม.</strong>
+        </div>
+        <div class="stat">
+          <span>สไตล์ / เกรดวัสดุ</span>
+          <strong id="specSummary">Tropical Modern • Premium Plus</strong>
         </div>
 
-        <!-- Confirm Button Overlay -->
-        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1002] w-[90%]">
-          <button onclick="confirmPlot()" class="w-full py-2.5 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-900 font-extrabold text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
-            <span>✓ ENTER ยืนยันแนวเขต & ส่งต่อออกแบบ</span>
-          </button>
-        </div>
-      </div>
+        <button type="button" class="btn-line" onclick="sendLine()">
+          ส่งสรุปสเปกนี้ให้ทีมงาน AYB ทาง LINE
+        </button>
+        <button type="button" class="btn-copy" onclick="copySummary()">
+          คัดลอกข้อความสรุป
+        </button>
 
-      <!-- Live Summary Bar -->
-      <div class="bg-slate-950 p-3 border-t border-slate-800 text-xs space-y-1.5">
-        <div class="flex justify-between">
-          <span class="text-slate-400">พื้นที่ใช้สอยรวม:</span>
-          <span id="sumTotalArea" class="font-bold text-amber-400">219.5 ตร.ม.</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-slate-400">สไตล์ที่เลือก:</span>
-          <span id="sumStyle" class="font-bold text-white">Oriental Resort</span>
-        </div>
-        <div class="flex justify-between border-t border-slate-800 pt-1.5">
-          <span class="text-slate-300 font-bold">ประมาณการงบประมาณ:</span>
-          <span id="sumCost" class="font-extrabold text-amber-400 text-sm">4,938,750 บาท</span>
-        </div>
+        <p class="note">
+          * เป็นการคำนวณเบื้องต้นเพื่อวางแผนงบประมาณและผังคร่าวๆ ก่อนเข้าพบสถาปนิกและตรวจสอบแนวเขต/ผังเมืองจริง
+        </p>
       </div>
     </div>
-
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const locations = {
-      sukhumvit: {
-        coords: [13.7342, 100.5615],
-        title: 'ซอยสุขุมวิท 18, เขตคลองเตย กรุงเทพมหานคร',
-        zone: 'เขตสีน้ำตาล ย.๙ (ที่อยู่อาศัยหนาแน่นมาก)',
-        details: 'ข้อบัญญัติกรุงเทพมหานคร (สุขุมวิท 18)',
-        far: 7.0,
-        osr: 4.5,
-        height: 'ไม่เกิน 15 ม. (สูงสุด 3 ชั้น)',
-        front: 'ร่นไม่น้อยกว่า 2.00 ม. จากแนวเขตทางสาธารณะ'
-      },
-      bangkrueai: {
-        coords: [13.8025, 100.4785],
-        title: 'อ.บางกรวย จ.นนทบุรี',
-        zone: 'เขตสีเหลือง ย.๓ (ที่อยู่อาศัยหนาแน่นน้อย)',
-        details: 'ผังเมืองรวม จังหวัดนนทบุรี',
-        far: 1.5,
-        osr: 30.0,
-        height: 'ไม่เกิน 15 ม. (สูงสุด 3 ชั้น)',
-        front: 'ร่น 2.00 - 3.00 ม. จากแนวเขต'
-      },
-      ayutthaya: {
-        coords: [14.3532, 100.5689],
-        title: 'อ.พระนครศรีอยุธยา จ.พระนครศรีอยุธยา',
-        zone: 'เขตสีส้ม ย.๔ (ที่อยู่อาศัยหนาแน่นปานกลาง)',
-        details: 'ผังเมืองรวม เมืองพระนครศรีอยุธยา',
-        far: 2.0,
-        osr: 25.0,
-        height: 'ไม่เกิน 15 ม. (สูงสุด 3 ชั้น)',
-        front: 'ร่น 2.00 - 3.00 ม. จากแนวเขต'
+    function valNum(id, fallback = 0) {
+      const n = parseFloat(document.getElementById(id).value);
+      return Number.isFinite(n) && n >= 0 ? n : fallback;
+    }
+
+    function setPreset(r, n, w, wm, dm) {
+      document.getElementById("rai").value = r;
+      document.getElementById("ngan").value = n;
+      document.getElementById("wah").value = w;
+      document.getElementById("widthM").value = wm;
+      document.getElementById("depthM").value = dm;
+      calculate();
+    }
+
+    function fromLandUnits() {
+      const sqWah = valNum("rai") * 400 + valNum("ngan") * 100 + valNum("wah");
+      const sqM = sqWah * 4;
+      if (sqM > 0) {
+        const w = Math.sqrt(sqM / 1.4);
+        const d = sqM / w;
+        document.getElementById("widthM").value = w.toFixed(1);
+        document.getElementById("depthM").value = d.toFixed(1);
       }
-    };
+      calculate();
+    }
 
-    const BLUEPRINTS = [
-      { id: 'A1', name: 'A1: Cozy 2 นอน', area: 135, desc: '2 นอน 2 น้ำ เหมาะที่ดินกะทัดรัด' },
-      { id: 'A2', name: 'A2: Resort 2 นอน', area: 148, desc: '2 นอน 2 น้ำ ระเบียงชมวิวสวน' },
-      { id: 'B1', name: 'B1: Family 3 นอน', area: 215, desc: '3 นอน 3 น้ำ ฟังก์ชันครบครอบครัว' },
-      { id: 'B2', name: 'B2: Pavilion 3 นอน', area: 230, desc: '3 นอน 4 น้ำ ชายคายาวรับลม' },
-      { id: 'C1', name: 'C1: Pool Villa 4 นอน', area: 320, desc: '4 นอน 5 น้ำ พร้อมสระส่วนตัว' },
-      { id: 'C2', name: 'C2: Heritage 4 นอน', area: 360, desc: '4 นอน 5 น้ำ เอกลักษณ์รีสอร์ตหรู' },
-      { id: 'D1', name: 'D1: Grand 5 นอน', area: 450, desc: '5 นอน 6 น้ำ คฤหาสน์หรูเต็มฟังก์ชัน' }
-    ];
+    function fromDimensions() {
+      const sqM = valNum("widthM") * valNum("depthM");
+      const totalWah = sqM / 4;
+      const r = Math.floor(totalWah / 400);
+      const n = Math.floor((totalWah % 400) / 100);
+      const w = (totalWah % 100).toFixed(1);
+      document.getElementById("rai").value = r;
+      document.getElementById("ngan").value = n;
+      document.getElementById("wah").value = parseFloat(w);
+      calculate();
+    }
 
-    const EXTRA_MODULES = [
-      { id: 'living', name: 'โถงรับแขก/ทานอาหาร', area: 32, active: true },
-      { id: 'kitchen', name: 'ครัวไทยแยกส่วน', area: 14, active: true },
-      { id: 'carport', name: 'โรงจอดรถ 2 คัน', area: 36, active: true },
-      { id: 'pool', name: 'สระว่ายน้ำระบบเกลือ', area: 28, active: false }
-    ];
+    function calculate() {
+      const sqWah = valNum("rai") * 400 + valNum("ngan") * 100 + valNum("wah");
+      const landSqM = sqWah * 4;
+      const w = valNum("widthM", 18);
+      const d = valNum("depthM", 24);
+      const front = valNum("frontSetback", 6);
+      const side = valNum("sideSetback", 2);
 
-    const MOODBOARDS = [
-      { id: 'mb-1', title: 'Oriental Resort Classic', style: 'Oriental Resort', desc: 'หลังคาปั้นหยา ชายคายาว ตกแต่งงานไม้สักทอง' },
-      { id: 'mb-2', title: 'Modern Tropical Pavilion', style: 'Modern Tropical', desc: 'กระจกบานใหญ่ โถงสูง เชื่อมต่อระเบียงพักผ่อน' }
-    ];
+      const canW = Math.max(0, w - side * 2);
+      const canD = Math.max(0, d - front - side);
+      const footprintSqM = canW * canD;
 
-    const SPECS = [
-      { cat: 'โครงสร้าง & เสาเข็ม', desc: 'เสาเข็มเจาะ/ตอกวิศวกรรับรอง คอนกรีต CPAC 240 ksc' },
-      { cat: 'หลังคา & กันร้อน', desc: 'กระเบื้องเซรามิก SCG Excella / ฉนวนกันร้อน 6 นิ้ว' },
-      { cat: 'งานพื้น & ผนัง', desc: 'ชั้นล่างกระเบื้องพอร์ซเลน 80x80 ซม. / ชั้นบน SPC ลายไม้' },
-      { cat: 'ประตู-หน้าต่าง', desc: 'อลูมิเนียมอบหนา 1.5 มม. กระจกเขียวตัดแสง Multipoint Lock' },
-      { cat: 'สุขภัณฑ์', desc: 'Kohler / American Standard / ฉากกั้นกระจกนิรภัย' },
-      { cat: 'ระบบไฟฟ้า & ประปา', desc: 'สายไฟ Yazaki ร้อยท่อฝังผนัง / ท่อ PPR เชื่อมความร้อน' }
-    ];
+      const floors = parseInt(document.getElementById("floors").value, 10) || 2;
+      const beds = parseInt(document.getElementById("bedrooms").value, 10) || 3;
+      const rate = parseFloat(document.getElementById("tier").value) || 22500;
+      const tierName = document.getElementById("tier").selectedOptions[0].dataset.name;
+      const style = document.getElementById("style").value;
 
-    let currentTab = 0;
-    let currentShape = 'rect';
-    let selectedBlueprint = 'B1';
-    let selectedTier = 'Premium Plus';
+      // ประเมินพื้นที่ใช้สอยตามจำนวนห้องนอนและจำนวนชั้น
+      const baseByBeds = 110 + (beds - 2) * 38;
+      const floorFactor = floors === 1 ? 0.92 : floors === 2 ? 1.0 : 1.15;
+      const usableSqM = Math.round(baseByBeds * floorFactor);
 
-    // Leaflet Map Initialization
-    const map = L.map('map', { zoomControl: false, center: locations.sukhumvit.coords, zoom: 17 });
-    L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 20 }).addTo(map);
-    let marker = L.marker(locations.sukhumvit.coords, { draggable: true }).addTo(map);
+      const minBudget = (usableSqM * rate * 0.92) / 1000000;
+      const maxBudget = (usableSqM * rate * 1.08) / 1000000;
 
-    // Dynamic Zoning Detection by Coordinates
-    marker.on('dragend', () => {
-      const pos = marker.getLatLng();
-      detectZoning(pos.lat, pos.lng);
-    });
+      const estGround = floors === 1 ? usableSqM : usableSqM * 0.58;
+      const fits = footprintSqM >= estGround * 0.85 && footprintSqM > 0;
 
-    map.on('click', (e) => {
-      marker.setLatLng(e.latlng);
-      detectZoning(e.latlng.lat, e.latlng.lng);
-    });
-
-    function detectZoning(lat, lng) {
-      const dSukhumvit = Math.hypot(lat - 13.7342, lng - 100.5615);
-      if (dSukhumvit < 0.05 || (lat > 13.70 && lat < 13.76 && lng > 100.53 && lng < 100.59)) {
-        updateZoningDisplay('sukhumvit');
+      const badge = document.getElementById("fitBadge");
+      if (fits) {
+        badge.className = "badge badge-ok";
+        badge.textContent = "✓ ขนาดที่ดินสอดคล้องกับขนาดบ้านเบื้องต้น";
       } else {
-        updateZoningDisplay('bangkrueai');
+        badge.className = "badge badge-warn";
+        badge.textContent = "⚠ พื้นที่ชั้นล่างอาจคับแคบ ควรปรับจำนวนชั้นหรือขนาดห้อง";
       }
+
+      document.getElementById("priceRange").textContent =
+        `${minBudget.toFixed(1)} – ${maxBudget.toFixed(1)} ล้านบาท`;
+      document.getElementById("landSummary").textContent =
+        `${sqWah.toLocaleString("th-TH", { maximumFractionDigits: 1 })} ตร.วา (${Math.round(landSqM).toLocaleString("th-TH")} ตร.ม.)`;
+      document.getElementById("buildableSummary").textContent =
+        `${Math.round(footprintSqM).toLocaleString("th-TH")} ตร.ม. (${canW.toFixed(1)}×${canD.toFixed(1)} ม.)`;
+      document.getElementById("usableSummary").textContent =
+        `~${usableSqM.toLocaleString("th-TH")} ตร.ม. (${beds} นอน / ${floors} ชั้น)`;
+      document.getElementById("specSummary").textContent =
+        `${style} • ${tierName}`;
     }
 
-    function updateZoningDisplay(key) {
-      const loc = locations[key];
-      document.querySelectorAll('[id^="chip-"]').forEach(c => c.className = 'px-2 py-1.5 rounded-md bg-slate-800 text-slate-300');
-      const activeChip = document.getElementById('chip-' + key);
-      if (activeChip) activeChip.className = 'px-2 py-1.5 rounded-md bg-amber-500 text-slate-900 font-bold';
+    function buildSummaryText() {
+      const land = document.getElementById("landSummary").textContent;
+      const usable = document.getElementById("usableSummary").textContent;
+      const spec = document.getElementById("specSummary").textContent;
+      const price = document.getElementById("priceRange").textContent;
+      const note = document.getElementById("extraNote").value.trim();
 
-      document.getElementById('locDisplay').textContent = `📍 ${loc.title}`;
-      document.getElementById('zoneTag').textContent = loc.zone;
-      document.getElementById('zoneCity').textContent = loc.details;
-      document.getElementById('zoneFAR').textContent = `ไม่เกิน ${loc.far} : 1 (สูงสุด ${Math.round(128 * 4 * loc.far)} ตร.ม.)`;
-      document.getElementById('zoneOSR').textContent = `ไม่น้อยกว่า ${loc.osr}% (ขั้นต่ำ ${(128 * loc.osr / 100).toFixed(1)} ตร.วา)`;
-      document.getElementById('zoneHeight').textContent = loc.height;
-      document.getElementById('zoneFront').textContent = loc.front;
-      calculateEstimate();
+      return [
+        "สวัสดีครับ สนใจประเมินแบบบ้าน AYB Resort House",
+        `- ที่ดิน: ${land}`,
+        `- สเปก: ${spec}`,
+        `- พื้นที่ใช้สอยโดยประมาณ: ${usable}`,
+        `- งบประมาณเบื้องต้น: ${price}`,
+        note ? `- เพิ่มเติม: ${note}` : ""
+      ].filter(Boolean).join("\n");
     }
 
-    function gotoQuick(key) {
-      const loc = locations[key];
-      map.setView(loc.coords, 17);
-      marker.setLatLng(loc.coords);
-      updateZoningDisplay(key);
+    function sendLine() {
+      const text = buildSummaryText();
+      window.open(`https://line.me/R/msg/text/?${encodeURIComponent(text)}`, "_blank");
     }
 
-    function searchLocation() {
-      const q = document.getElementById('searchInput').value;
-      if (q.includes('สุขุมวิท') || q.includes('sukhumvit') || q.includes('18')) {
-        gotoQuick('sukhumvit');
-      } else {
-        gotoQuick('bangkrueai');
-      }
+    function copySummary() {
+      navigator.clipboard?.writeText(buildSummaryText());
+      alert("คัดลอกข้อความสรุปเรียบร้อยแล้วครับ");
     }
 
-    // Tabs Switching
-    function switchTab(idx) {
-      currentTab = idx;
-      for (let i = 0; i < 5; i++) {
-        const btn = document.getElementById('tab-' + i);
-        const panel = document.getElementById('panel-' + i);
-        if (btn && panel) {
-          if (i === idx) {
-            btn.className = 'tab-active py-2.5 px-2 rounded-lg border transition';
-            panel.classList.remove('hidden');
-          } else {
-            btn.className = 'tab-inactive py-2.5 px-2 rounded-lg border transition';
-            panel.classList.add('hidden');
-          }
-        }
-      }
-      if (idx === 3) initThree();
-    }
-
-    // Shape & SVG Render
-    function setShape(type) {
-      currentShape = type;
-      document.getElementById('shapeRect').className = type === 'rect' ? 'flex-1 py-1.5 rounded bg-amber-500 text-slate-900 font-bold text-xs' : 'flex-1 py-1.5 rounded bg-slate-800 text-slate-300 font-bold text-xs';
-      document.getElementById('shapePoly').className = type === 'poly' ? 'flex-1 py-1.5 rounded bg-amber-500 text-slate-900 font-bold text-xs' : 'flex-1 py-1.5 rounded bg-slate-800 text-slate-300 font-bold text-xs';
-      document.getElementById('rectForm').style.display = type === 'rect' ? 'grid' : 'none';
-      document.getElementById('polyForm').style.display = type === 'poly' ? 'block' : 'none';
-      updatePlotSVG();
-      calculateEstimate();
-    }
-
-    function onPolyChanged() {
-      let len = 0;
-      document.querySelectorAll('.poly-inp').forEach(inp => len += parseFloat(inp.value) || 0);
-      document.getElementById('landArea').value = Math.round((len * len) / 105);
-      updatePlotSVG();
-      calculateEstimate();
-    }
-
-    function updatePlotSVG() {
-      const area = document.getElementById('landArea').value || 128;
-      let svg = '';
-      if (currentShape === 'rect') {
-        const w = document.getElementById('roadWidth').value || 20;
-        const d = document.getElementById('landDepth').value || 25.6;
-        svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'><rect x='20' y='30' width='260' height='300' rx='10' fill='rgba(251,191,36,0.25)' stroke='%23fbbf24' stroke-width='3'/><rect x='45' y='55' width='210' height='250' rx='6' fill='none' stroke='%2334d399' stroke-width='2' stroke-dasharray='5,5'/><text x='150' y='170' fill='%23fbbf24' font-family='Sarabun, sans-serif' font-size='16' font-weight='bold' text-anchor='middle'>แปลงที่ดินสี่เหลี่ยม ${area} ตร.ว.</text><text x='150' y='195' fill='%2394a3b8' font-family='Sarabun, sans-serif' font-size='11' text-anchor='middle'>(วางทาบกับแนวรั้วจริง)</text><text x='150' y='140' fill='%2334d399' font-family='Sarabun, sans-serif' font-size='11' font-weight='bold' text-anchor='middle'>ขอบเขตสร้างบ้าน (Setback)</text><text x='150' y='20' fill='%23f1f5f9' font-family='Sarabun, sans-serif' font-size='11' text-anchor='middle'>ลึก ~${d} ม.</text><text x='150' y='345' fill='%23f1f5f9' font-family='Sarabun, sans-serif' font-size='11' text-anchor='middle'>ด้านติดถนน ${w} ม.</text><path d='M 140 20 L 150 5 L 160 20 Z' fill='%23fbbf24'/><text x='150' y='33' fill='%23fbbf24' font-family='sans-serif' font-size='10' text-anchor='middle'>N</text></svg>`;
-      } else {
-        svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'><polygon points='50,60 250,50 270,290 140,330 40,260' fill='rgba(251,191,36,0.25)' stroke='%23fbbf24' stroke-width='3'/><polygon points='75,85 225,75 240,265 135,295 65,240' fill='none' stroke='%2334d399' stroke-width='2' stroke-dasharray='5,5'/><text x='150' y='170' fill='%23fbbf24' font-family='Sarabun, sans-serif' font-size='15' font-weight='bold' text-anchor='middle'>แปลงหลายเหลี่ยม ${area} ตร.ว.</text><text x='150' y='195' fill='%2394a3b8' font-family='Sarabun, sans-serif' font-size='11' text-anchor='middle'>(ปรับเอียงทาบตามโฉนด)</text><text x='150' y='140' fill='%2334d399' font-family='Sarabun, sans-serif' font-size='11' font-weight='bold' text-anchor='middle'>ขอบเขตสร้างบ้าน (Setback)</text><path d='M 140 20 L 150 5 L 160 20 Z' fill='%23fbbf24'/><text x='150' y='33' fill='%23fbbf24' font-family='sans-serif' font-size='10' text-anchor='middle'>N</text></svg>`;
-      }
-      document.getElementById('plotImg').src = "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-    }
-
-    function handleDeedUpload(e) {
-      if (e.target.files.length) {
-        document.getElementById('deedStatus').classList.remove('hidden');
-        calculateEstimate();
-      }
-    }
-
-    // 360 DEGREE SMOOTH ROTATE & SCALE DRAG LOGIC
-    const transformBox = document.getElementById('transformBox');
-    const rotHandle = document.getElementById('rotHandle');
-    const plotImg = document.getElementById('plotImg');
-
-    let isDragging = false, isRotating = false, isScaling = false;
-    let dragMode = true;
-    let transform = { x: 0, y: 0, rotation: 0, scale: 1.0, opacity: 0.65 };
-    let startPos = { x: 0, y: 0 }, startAngle = 0, baseScale = 1.0, startScaleDistance = 0;
-
-    function toggleDragMode() {
-      dragMode = !dragMode;
-      const btn = document.getElementById('dragToggle');
-      if (dragMode) {
-        btn.textContent = 'ลากรูปแปลง (เปิด)';
-        btn.className = 'bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded';
-        map.dragging.disable();
-      } else {
-        btn.textContent = 'เลื่อนแผนที่';
-        btn.className = 'bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-bold px-2 py-0.5 rounded';
-        map.dragging.enable();
-      }
-    }
-    map.dragging.disable();
-
-    plotImg.addEventListener('mousedown', (e) => {
-      if (!dragMode || isRotating || isScaling) return;
-      isDragging = true;
-      startPos = { x: e.clientX - transform.x, y: e.clientY - transform.y };
-      e.preventDefault();
-    });
-
-    plotImg.addEventListener('touchstart', (e) => {
-      if (!dragMode || isRotating || isScaling) return;
-      isDragging = true;
-      startPos = { x: e.touches[0].clientX - transform.x, y: e.touches[0].clientY - transform.y };
-      e.preventDefault();
-    }, { passive: false });
-
-    // ROTATE HANDLE: CALCULATED FROM CENTER FOR 360 DEGREE ROTATION
-    function initRotation(e) {
-      isRotating = true;
-      const rect = transformBox.getBoundingClientRect();
-      const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      startAngle = Math.atan2(clientY - center.y, clientX - center.x) - (transform.rotation * Math.PI / 180);
-      e.preventDefault();
-      e.stopPropagation();
-    }
-
-    rotHandle.addEventListener('mousedown', initRotation);
-    rotHandle.addEventListener('touchstart', initRotation, { passive: false });
-
-    // 4 CORNER SCALING
-    document.querySelectorAll('.scale-handle').forEach(handle => {
-      function initScale(e) {
-        isScaling = true;
-        const rect = transformBox.getBoundingClientRect();
-        const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        startScaleDistance = Math.hypot(clientX - center.x, clientY - center.y);
-        baseScale = transform.scale;
-        e.preventDefault();
-        e.stopPropagation();
-      }
-      handle.addEventListener('mousedown', initScale);
-      handle.addEventListener('touchstart', initScale, { passive: false });
-    });
-
-    window.addEventListener('mousemove', onGlobalMove);
-    window.addEventListener('touchmove', onGlobalMove, { passive: false });
-
-    function onGlobalMove(e) {
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-      if (isDragging) {
-        transform.x = clientX - startPos.x;
-        transform.y = clientY - startPos.y;
-        applyTransform();
-        e.preventDefault();
-      } else if (isRotating) {
-        const rect = transformBox.getBoundingClientRect();
-        const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-        const angle = Math.atan2(clientY - center.y, clientX - center.x);
-        transform.rotation = Math.round((angle - startAngle) * 180 / Math.PI);
-        
-        document.getElementById('rotLabel').textContent = transform.rotation + '°';
-        document.getElementById('rotSlider').value = transform.rotation;
-        applyTransform();
-        e.preventDefault();
-      } else if (isScaling) {
-        const rect = transformBox.getBoundingClientRect();
-        const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-        const d = Math.hypot(clientX - center.x, clientY - center.y);
-        transform.scale = Math.min(2.0, Math.max(0.4, (d / startScaleDistance) * baseScale));
-        
-        document.getElementById('scaleLabel').textContent = Math.round(transform.scale * 100) + '%';
-        document.getElementById('scaleSlider').value = Math.round(transform.scale * 100);
-        applyTransform();
-        e.preventDefault();
-      }
-    }
-
-    window.addEventListener('mouseup', () => { isDragging = false; isRotating = false; isScaling = false; });
-    window.addEventListener('touchend', () => { isDragging = false; isRotating = false; isScaling = false; });
-
-    function applyTransform() {
-      transformBox.style.transform = `translate(${transform.x}px, ${transform.y}px) rotate(${transform.rotation}deg) scale(${transform.scale})`;
-      transformBox.style.opacity = transform.opacity;
-    }
-
-    function updateRotFromSlider(val) {
-      transform.rotation = parseInt(val);
-      document.getElementById('rotLabel').textContent = val + '°';
-      applyTransform();
-    }
-
-    function updateScaleFromSlider(val) {
-      transform.scale = val / 100;
-      document.getElementById('scaleLabel').textContent = val + '%';
-      applyTransform();
-    }
-
-    function updateOpacity(val) {
-      transform.opacity = val / 100;
-      document.getElementById('opLabel').textContent = val + '%';
-      applyTransform();
-    }
-
-    // Tab 1 & Tab 4 Dynamic Rendering
-    function renderBlueprints() {
-      const grid = document.getElementById('blueprintGrid');
-      grid.innerHTML = BLUEPRINTS.map(bp => `
-        <button onclick="selectBlueprint('${bp.id}')" class="text-left p-2.5 rounded border ${bp.id === selectedBlueprint ? 'border-amber-500 bg-amber-500/10' : 'border-slate-700 bg-slate-900/40'}">
-          <div class="flex justify-between font-bold text-xs">
-            <span class="${bp.id === selectedBlueprint ? 'text-amber-400' : 'text-white'}">${bp.name}</span>
-            <span class="text-[10px] text-slate-400">${bp.area} ตร.ม.</span>
-          </div>
-          <p class="text-[9px] text-slate-400 mt-0.5">${bp.desc}</p>
-        </button>
-      `).join('');
-    }
-
-    function selectBlueprint(id) {
-      selectedBlueprint = id;
-      renderBlueprints();
-      calculateEstimate();
-    }
-
-    function renderExtraModules() {
-      const grid = document.getElementById('extraModulesGrid');
-      grid.innerHTML = EXTRA_MODULES.map((m, idx) => `
-        <button onclick="toggleModule(${idx})" class="p-2 rounded border text-left text-[11px] ${m.active ? 'border-amber-500 bg-amber-500/15 text-amber-300' : 'border-slate-700 bg-slate-900/40 text-slate-400'}">
-          <span class="font-bold block">${m.active ? '✓' : '+'} ${m.name}</span>
-          <span class="text-[9px] text-slate-500">+${m.area} ตร.ม.</span>
-        </button>
-      `).join('');
-    }
-
-    function toggleModule(idx) {
-      EXTRA_MODULES[idx].active = !EXTRA_MODULES[idx].active;
-      renderExtraModules();
-      calculateEstimate();
-    }
-
-    function renderMoodboards() {
-      const grid = document.getElementById('moodboardGrid');
-      grid.innerHTML = MOODBOARDS.map(mb => `
-        <div class="p-3 rounded-lg border border-slate-700 bg-slate-900/50 flex flex-col justify-between">
-          <div>
-            <span class="text-[10px] text-amber-400 font-bold">${mb.style}</span>
-            <h4 class="text-xs font-bold text-white mt-0.5">${mb.title}</h4>
-            <p class="text-[10px] text-slate-400 mt-0.5">${mb.desc}</p>
-          </div>
-          <button onclick="applyMoodboard('${mb.style}')" class="w-full mt-2 py-1 rounded bg-slate-800 text-[10px] text-white hover:bg-slate-700 transition">ใช้เป็น Reference</button>
-        </div>
-      `).join('');
-    }
-
-    function applyMoodboard(style) {
-      document.getElementById('styleSelect').value = style;
-      calculateEstimate();
-      alert(`นำเข้าสไตล์ "${style}" ไปยังหน้าออกแบบ 3D แล้ว`);
-    }
-
-    function handleRefUpload(e) {
-      const files = e.target.files;
-      if (files.length) {
-        document.getElementById('refGallery').innerHTML = Array.from(files).map(f => `
-          <div class="relative rounded overflow-hidden border border-slate-700 h-16 bg-slate-800 flex items-center justify-center">
-            <span class="text-[9px] text-slate-400 truncate p-1">${f.name}</span>
-          </div>
-        `).join('');
-      }
-    }
-
-    function selectTier(tier) {
-      selectedTier = tier;
-      document.getElementById('tier-Premium').className = tier === 'Premium' ? 'text-left p-3 rounded-lg border-2 border-amber-500 bg-amber-500/10' : 'text-left p-3 rounded-lg border-2 border-slate-700 bg-slate-900/50';
-      document.getElementById('tier-Plus').className = tier === 'Premium Plus' ? 'text-left p-3 rounded-lg border-2 border-amber-500 bg-amber-500/10' : 'text-left p-3 rounded-lg border-2 border-slate-700 bg-slate-900/50';
-      document.getElementById('tier-Top').className = tier === 'Premium Top' ? 'text-left p-3 rounded-lg border-2 border-amber-500 bg-amber-500/10' : 'text-left p-3 rounded-lg border-2 border-slate-700 bg-slate-900/50';
-
-      document.getElementById('tableTierName').textContent = tier;
-      renderSpecsTable();
-      calculateEstimate();
-    }
-
-    function renderSpecsTable() {
-      const tbody = document.getElementById('specTable');
-      tbody.innerHTML = SPECS.map(s => `
-        <tr class="hover:bg-slate-900/40">
-          <td class="p-2 font-bold text-white">${s.cat}</td>
-          <td class="p-2 text-slate-300">${s.desc}</td>
-        </tr>
-      `).join('');
-    }
-
-    function calculateEstimate() {
-      const bp = BLUEPRINTS.find(b => b.id === selectedBlueprint) || BLUEPRINTS[0];
-      const extraArea = EXTRA_MODULES.filter(m => m.active).reduce((sum, m) => sum + m.area, 0);
-      const totalArea = bp.area + extraArea;
-
-      let rate = 22500;
-      if (selectedTier === 'Premium') rate = 19500;
-      if (selectedTier === 'Premium Top') rate = 26500;
-
-      const totalCost = totalArea * rate;
-
-      document.getElementById('sumTotalArea').textContent = `${totalArea.toFixed(1)} ตร.ม.`;
-      document.getElementById('sumStyle').textContent = document.getElementById('styleSelect').value;
-      document.getElementById('sumCost').textContent = `${totalCost.toLocaleString()} บาท`;
-
-      // Milestones
-      document.getElementById('ms1').textContent = `${Math.round(totalCost * 0.025 * 0.3).toLocaleString()} บาท`;
-      document.getElementById('ms2').textContent = `${Math.round(totalCost * 0.025 * 0.4).toLocaleString()} บาท`;
-      document.getElementById('ms3').textContent = `${Math.round(totalCost * 0.025 * 0.3).toLocaleString()} บาท`;
-    }
-
-    function triggerAIRender() {
-      const resBox = document.getElementById('renderResult');
-      resBox.classList.remove('hidden');
-      document.getElementById('renderTime').textContent = new Date().toLocaleTimeString('th-TH');
-      document.getElementById('renderPrompt').textContent = `สไตล์ ${document.getElementById('styleSelect').value} • แปลน ${selectedBlueprint} • หลังคา ${document.getElementById('roofSelect').value} • วัสดุ ${document.getElementById('facadeSelect').value} (AYB 4K Architectural Perspective)`;
-      alert('ส่งคำสั่ง AI Render เรียบร้อยแล้ว (ภาพจะแสดงใน Tab 3)');
-    }
-
-    function confirmPlot() {
-      alert('✓ บันทึกตำแหน่งแนวแปลงและตรวจสอบข้อกฎหมายเรียบร้อยแล้ว!\nระบบนำข้อมูลเข้าสู่กระบวนการออกแบบสถาปัตยกรรมต่อเรียบร้อยครับ');
-    }
-
-    // Three.js 3D Viewport
-    let scene, camera, renderer, houseMesh;
-    function initThree() {
-      const container = document.getElementById('threeContainer');
-      if (!container || window._threeInited) return;
-
-      scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x090d16);
-
-      camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-      camera.position.set(8, 6, 8);
-      camera.lookAt(0, 1.2, 0);
-
-      renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setSize(container.clientWidth, container.clientHeight);
-      container.appendChild(renderer.domElement);
-
-      scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-      const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.9);
-      dirLight.position.set(10, 15, 10);
-      scene.add(dirLight);
-
-      scene.add(new THREE.GridHelper(15, 15, 0x334155, 0x1e293b));
-
-      houseMesh = new THREE.Group();
-      scene.add(houseMesh);
-
-      // Base wall
-      const wallMat = new THREE.MeshStandardMaterial({ color: 0xfaf9f6, roughness: 0.4 });
-      const f1 = new THREE.Mesh(new THREE.BoxGeometry(4, 1.5, 3), wallMat);
-      f1.position.y = 0.75;
-      houseMesh.add(f1);
-
-      // Second floor
-      const f2 = new THREE.Mesh(new THREE.BoxGeometry(3.5, 1.4, 2.6), wallMat);
-      f2.position.set(0, 2.2, 0);
-      houseMesh.add(f2);
-
-      // Roof cone
-      const roofMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.6 });
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(2.4, 1.1, 4), roofMat);
-      roof.position.set(0, 3.45, 0);
-      roof.rotation.y = Math.PI / 4;
-      houseMesh.add(roof);
-
-      window._threeInited = true;
-
-      function animate() {
-        requestAnimationFrame(animate);
-        houseMesh.rotation.y += 0.003;
-        renderer.render(scene, camera);
-      }
-      animate();
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      renderBlueprints();
-      renderExtraModules();
-      renderMoodboards();
-      selectTier('Premium Plus');
-      calculateEstimate();
-    });
+    calculate();
   </script>
 </body>
 </html>
